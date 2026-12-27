@@ -62,8 +62,12 @@ def render_html(
         return image.convert("RGBA"), json.loads(issues)
 
 
-def _launch(chromium, error, timeout):
+def _launch(chromium, error, timeout, scripts):
     options = {"headless": True, "chromium_sandbox": True, "timeout": timeout}
+    if not scripts:
+        # GPU raster tiles can round unchanged antialiased text differently on reload.
+        # Keep the default compositor and leave the scripted WebGL path unchanged.
+        options["args"] = ["--disable-gpu-rasterization"]
     executable = os.environ.get("PHOTOMIND_BROWSER")
     if executable:
         require(Path(executable).is_file(), f"Invalid PHOTOMIND_BROWSER. {_INSTALL}")
@@ -112,7 +116,7 @@ def _capture(source, width, height, scripts, paper, timeout):
         )
 
     with sync_playwright() as playwright:
-        browser = _launch(playwright.chromium, Error, timeout)
+        browser = _launch(playwright.chromium, Error, timeout, scripts)
         try:
             context = browser.new_context(
                 viewport={"width": width, "height": height},

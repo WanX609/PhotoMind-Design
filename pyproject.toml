@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "photomind-design"
-version = "0.2.0"
+version = "0.2.1"
 description = "Editable HTML layers and design templates for PhotoMind paintings"
 license = "MIT AND Apache-2.0"
 license-files = ["LICENSE", "photomind_design/vendor/paper/LICENSE", "photomind_design/vendor/paper/NOTICE"]

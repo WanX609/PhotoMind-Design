@@ -1,13 +1,15 @@
 """Real, headless browser captures when the optional HTML dependencies are present."""
 
+from pathlib import Path
+
 import pytest
 
 from photomind_design.browser import render_html
 
 
-def capture(source, **options):
+def capture(source, width=160, height=100, **options):
     try:
-        return render_html(source, 160, 100, **options)
+        return render_html(source, width, height, **options)
     except ValueError as exc:
         if str(exc).startswith("Install the HTML renderer"):
             pytest.skip(str(exc))
@@ -112,6 +114,15 @@ def test_text_overflow_overlap_and_hidden_decoration():
     assert {"code": "viewport-overflow", "id": "end"} in issues
     assert {"code": "overlap", "id": "b", "other": "a"} in issues
     assert len(issues) == 3
+
+
+def test_static_title_edit_keeps_english_outlines_identical():
+    path = Path(__file__).resolve().parents[1] / "examples" / "ink" / "type.html"
+    source = path.read_text(encoding="utf-8")
+    before, _ = capture(source, 1200, 1600)
+    after, _ = capture(source.replace("飞白</div>", "墨舞</div>"), 1200, 1600)
+    lower = (0, 640, 1200, 1600)
+    assert before.crop(lower).tobytes() == after.crop(lower).tobytes()
 
 
 def test_trusted_script_failure():

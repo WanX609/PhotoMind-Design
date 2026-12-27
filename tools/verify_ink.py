@@ -185,6 +185,16 @@ def verify(folder):
     c.redo()
     assert c.version == after and html_layers.source(c, "type") == updated
     assert not final.changes(c.snapshot())["count"]
+    # Another editor changes only the Chinese title. The thin outline on the
+    # English text exposed nondeterministic GPU tile rasterization on Windows.
+    trial = c.draft()
+    translated = updated.replace('id="title-zh">飞白', 'id="title-zh">墨舞')
+    assert translated != updated
+    html_layers.put(trial, "type", translated, base=trial.version, strict=True)
+    title_diff = trial.edit_report(after, within=(0, 125, 550, 450))
+    assert [row["id"] for row in title_diff["layers"]] == [layers[2]]
+    assert title_diff["pixels"]["count"] and not title_diff["pixels"]["outside"], title_diff
+    assert not final.changes(c.snapshot())["count"]
     c.export(folder / "ink.png")
     # A fresh interpreter must be able to export without importing the design plugin.
     subprocess.run(
@@ -210,6 +220,7 @@ Canvas.open(sys.argv[1]).export(sys.argv[2])
         "native_strokes": len(strokes),
         "title_overlap": overlap,
         "date_edit": diff["pixels"],
+        "title_edit": title_diff["pixels"],
     }
 
 
