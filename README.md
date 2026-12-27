@@ -2,11 +2,13 @@
 
 **在同一张画布上穿插原生 HTML 和 PhotoMind 笔迹。** 用 HTML、CSS、SVG 做版式，在任意两层之间画画。Agent 可直接读取和修改源码。没有插件的读者仍能打开工程，看到保存时的画面。
 
-[下载插件和可编辑示例](https://github.com/WanX609/PhotoMind-Design/releases/latest) · [HTML 图层与命令](docs/HTML.md) · [模板](docs/FORMAT.md) · [验收记录](docs/ACCEPTANCE.md) · [架构研究](docs/RESEARCH.md)
+[下载插件和可编辑示例](https://github.com/WanX609/PhotoMind-Design/releases/latest) · [HTML 图层与命令](docs/HTML.md) · [Paper Shaders](docs/PAPER.md) · [模板](docs/FORMAT.md) · [验收记录](docs/ACCEPTANCE.md) · [架构研究](docs/RESEARCH.md)
 
 <img src="examples/ink/ink.png" alt="飞白水墨展海报。墨羽从字后穿出，飞白笔触从字前扫过" width="435">
 
 《飞白》从底到顶有四层，分别为 [HTML 纸张和红日](examples/ink/paper.html)、原生丹顶鹤、[透明 HTML 文字](examples/ink/type.html)、原生飞白笔触。[复现脚本](tools/verify_ink.py)画出 100 笔，保存重开后把展期从 05.16 改到 05.23，再核对框外像素、撤销、重做和无插件导出。
+
+> **请勿用旧版桌面端覆盖原稿。** Windows 0.21.2 便携版 [bd1595a](https://github.com/WanX609/PhotoMind/commit/bd1595a4e8e8a745f7f7333d5e80b41b118e47fd) 保存后会丢失 HTML 源码附件，画面和图层名仍在。相同版本号的构建可能不同。无法确认附件支持时请只查看，或用独立副本[验证接稿](docs/HTML.md#桌面补笔与跨进程接稿)。
 
 ## 安装
 
@@ -33,7 +35,9 @@ pm-design html put demo/ink.photomind type type.html --base $read.revision --dry
 pm-design html put demo/ink.photomind type type.html --base $read.revision --strict
 ```
 
-一个 HTML 文档对应一层。要让笔画从字后穿到字前，可在同一个文字层的上下各画一层。所有图层共用 PhotoMind 的顺序、蒙版、混合模式和历史。直接给 HTML 层补笔后，插件会拒绝覆盖。脚本默认关闭，可信的 [Paper Shaders 示例](examples/dots.html) 需要显式启用 `--scripts --paper`。
+一个 HTML 文档对应一层。要让笔画从字后穿到字前，可在同一个文字层的上下各画一层。所有图层共用 PhotoMind 的顺序、蒙版、混合模式和历史。直接给 HTML 层补笔后，插件会拒绝覆盖。
+
+用[照片做底图并导出原尺寸 PNG](docs/HTML.md#置入照片并导出全尺寸-png)，或用 [Paper Shaders 做渐变底色、透明波纹和网点](docs/PAPER.md)。试稿图最长边 800 px，交付前请核对[预检结果与实际投放尺寸](docs/HTML.md#预检和交付)。
 
 ## 旧版对象模板
 

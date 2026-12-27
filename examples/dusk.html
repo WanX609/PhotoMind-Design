@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Paper Shaders · Dusk poster background</title>
+<style>
+  body { margin: 0; }
+  #sky { width: 100vw; height: 100vh; }
+</style>
+<div id="sky"></div>
+<script>
+  const colors = [
+    [1, .32, .17, 1], [1, .72, .42, 1], [.15, .13, .65, 1],
+    [.76, .21, .53, 1], [.04, .05, .22, 1]
+  ];
+  new Paper.ShaderMount(document.getElementById("sky"), Paper.staticMeshGradientFragmentShader, {
+    u_originX: .5, u_originY: .5, u_scale: 1.15,
+    u_colors: colors, u_colorsCount: colors.length, u_positions: 5,
+    u_waveX: .14, u_waveXShift: .3, u_waveY: .18, u_waveYShift: .1,
+    u_mixing: .54, u_grainMixer: 0, u_grainOverlay: .08
+  });
+</script>
+</html>

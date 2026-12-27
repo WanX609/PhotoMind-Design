@@ -40,7 +40,11 @@ def add_commands(commands):
     put.add_argument(
         "--paper", action=BooleanOptionalAction, help="Expose offline window.Paper with --scripts"
     )
-    put.add_argument("--timeout-ms", type=int, default=15000)
+    put.add_argument(
+        "--timeout-ms",
+        type=int,
+        help="Total render time in ms (1000–120000, default 15000 or 60000 for Paper)",
+    )
     put.add_argument("--refresh", action="store_true", help="Render even if input is unchanged")
     put.add_argument("--strict", action="store_true", help="Reject preflight findings")
     put.add_argument("--dry-run", action="store_true", help="Do not save the project")

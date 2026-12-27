@@ -165,5 +165,8 @@ def main(argv=None):
         print(json.dumps(error), file=sys.stderr)
         return 2
     if result is not None:
-        print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+        # A Windows pipe may use GBK while PowerShell reads UTF-8. JSON escapes
+        # survive either decoder. Keep Unicode readable in interactive terminals.
+        escape = sys.platform == "win32" and not sys.stdout.isatty()
+        print(json.dumps(result, ensure_ascii=escape, separators=(",", ":")))
     return int(args.cmd == "check" and bool(result["issues"]))

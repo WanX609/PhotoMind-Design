@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Paper Shaders · Transparent wave overlay</title>
+<style>
+  body { margin: 0; }
+  #waves { width: 100vw; height: 100vh; }
+</style>
+<div id="waves"></div>
+<script>
+  new Paper.ShaderMount(document.getElementById("waves"), Paper.wavesFragmentShader, {
+    u_originX: .5, u_originY: .5, u_scale: 1, u_rotation: -8,
+    u_colorFront: [1, .96, .82, .8], u_colorBack: [0, 0, 0, 0],
+    u_shape: 2.4, u_frequency: .2, u_amplitude: .49,
+    u_spacing: .26, u_proportion: .1, u_softness: .015
+  });
+</script>
+</html>

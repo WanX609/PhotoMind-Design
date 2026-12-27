@@ -207,10 +207,12 @@ def put(
     scripts=None,
     paper=None,
     strict=False,
-    timeout_ms=15000,
+    timeout_ms=None,
     refresh=False,
 ) -> dict:
     """Insert relative to a native layer or replace one raster in place. Caller saves."""
+    from .browser import render_html, render_timeout
+
     records = _guard(canvas, key, base)
     old = records.get(key)
     require(type(source) is str and source.strip(), "Expected nonempty HTML text")
@@ -226,7 +228,7 @@ def put(
     paper = False if paper is None else paper
     require(all(type(v) is bool for v in (scripts, paper, strict, refresh)), "Expected booleans")
     require(not paper or scripts, "Paper requires trusted scripts")
-    require(type(timeout_ms) is int and 1000 <= timeout_ms <= 120000, "Invalid HTML timeout")
+    timeout_ms = render_timeout(timeout_ms, paper)
     if above is not None or below is not None:
         require(old is None, "Use Canvas.move_layer to reorder an existing HTML layer")
         require(above is None or below is None, "Choose above or below")
@@ -246,8 +248,6 @@ def put(
         if strict and old["issues"]:
             raise PreflightError(old["issues"])
         return {"revision": base, **_summary(key, old), "changed": False}
-
-    from .browser import render_html
 
     x, y, w, h = box
     image, issues = render_html(source, w, h, scripts=scripts, paper=paper, timeout_ms=timeout_ms)

@@ -1,12 +1,29 @@
 """CLI handoff using a native project."""
 
 import json
+import os
+import subprocess
+import sys
 
 from impasto import Canvas
 from PIL import Image
 
 from photomind_design import browser
 from photomind_design.cli import main
+
+
+def test_windows_pipe_preserves_unicode_layer_names(tmp_path):
+    if sys.platform != "win32":
+        return
+    project = tmp_path / "cover.photomind"
+    canvas = Canvas(32, 32)
+    canvas.configure(name="小麦 · café 🌾")
+    canvas.save(project)
+    output = subprocess.check_output(
+        [sys.executable, "-m", "photomind_design", "html", "info", project, "--stack"],
+        env={**os.environ, "PYTHONIOENCODING": "gbk"},
+    )
+    assert json.loads(output.decode("utf-8"))["stack"][0]["name"] == "小麦 · café 🌾"
 
 
 def test_html_handoff(monkeypatch, capsys, tmp_path):

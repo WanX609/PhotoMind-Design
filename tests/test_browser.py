@@ -110,10 +110,100 @@ def test_text_overflow_overlap_and_hidden_decoration():
         <div id="end">end</div>
         <div hidden id="hidden">Hidden words</div>
     """)
-    assert {"code": "overflow", "id": "title"} in issues
-    assert {"code": "viewport-overflow", "id": "end"} in issues
-    assert {"code": "overlap", "id": "b", "other": "a"} in issues
     assert len(issues) == 3
+    assert all(isinstance(v, str) for row in issues for v in row.values())
+    by_code = {row["code"]: row for row in issues}
+    for code, name in [("overflow", "title"), ("viewport-overflow", "end")]:
+        row = by_code[code]
+        assert row["id"] == name and row["direction"] == "right" and float(row["px"]) > 1
+    overlap = by_code["overlap"]
+    assert {overlap["id"], overlap["other"]} == {"a", "b"}
+    assert float(overlap["width_px"]) > 1 and float(overlap["height_px"]) > 1
+
+
+def test_contents_text_and_positioned_descendants_keep_their_own_ids():
+    _, issues = capture("""
+        <!doctype html>
+        <style>
+            body {margin:0; font:16px/20px sans-serif}
+            #title {position:relative}
+            #badge {position:absolute; left:0; top:0}
+            .edge {position:absolute; left:159px; top:50px}
+            .edge span {display:contents}
+        </style>
+        <div id="title">ABC<span id="badge">ABC</span></div>
+        <div id="normal">ABC<strong><i>DEF</i></strong>GH</div>
+        <div class="edge"><span><span id="x">ABCDE</span></span></div>
+        <div class="edge"><span id="hidden" style="visibility:hidden">hidden</span></div>
+        <div class="edge" style="opacity:0"><span id="transparent">secret</span></div>
+    """)
+    assert len(issues) == 2
+    by_code = {row["code"]: row for row in issues}
+    overflow = by_code["viewport-overflow"]
+    assert overflow["id"] == "x" and overflow["direction"] == "right"
+    overlap = by_code["overlap"]
+    assert {overlap["id"], overlap["other"]} == {"title", "badge"}
+
+
+def test_compact_headline_and_rotated_labels_have_room_for_the_ink():
+    image, issues = capture(
+        """
+        <!doctype html>
+        <style>
+            body {margin:0}
+            #title {font:60px/55px sans-serif; overflow:hidden; height:65px;
+                    width:65px; white-space:nowrap; letter-spacing:45px}
+            #badge {position:absolute; left:85px; top:0; transform:rotate(4deg);
+                    font:60px/42px sans-serif}
+            #headline {position:absolute; left:150px; top:20px; width:162px; height:52px;
+                       font:bold 32px/1.2 "Microsoft YaHei", sans-serif; letter-spacing:1px;
+                       padding:0 4px; overflow:hidden; white-space:nowrap}
+        </style>
+        <div id="title">H</div>
+        <div id="badge"><div id="offer">x</div><div id="price">x</div></div>
+        <div id="headline" lang="zh-CN">地球升起</div>
+        """,
+        width=330,
+    )
+    # The title's font box and trailing spacing cross the clipping edges.
+    # Only the ink counts. The two rotated lines also have a visible gap.
+    assert not issues
+    left, top, right, bottom = image.getchannel("A").crop((0, 0, 65, 65)).getbbox()
+    assert 0 < top < bottom < 65 and left < right < 65
+
+
+def test_edges_and_largest_multiline_excess():
+    _, issues = capture("""
+        <!doctype html>
+        <style>
+            body {margin:0}
+            #crop {height:38px; overflow:hidden; font:22px/35px sans-serif; white-space:pre}
+            #bleed {position:absolute; left:-8px; top:-3px}
+            #slice {position:absolute; left:75px; top:15px; width:75px; height:10px;
+                    overflow:hidden; font:60px/60px sans-serif}
+            #slice span {position:relative; top:-24px}
+            #symbol {position:absolute; left:95px; top:55px; font:italic 33px/40px sans-serif;
+                     white-space:nowrap; letter-spacing:-8px}
+        </style>
+        <div id="crop">one
+two
+three</div>
+        <div id="slice"><span>H</span></div>
+        <div id="symbol">f</div>
+        <svg id="bleed" width="224" height="188"></svg>
+    """)
+    clipped = [row for row in issues if row["id"] == "crop"]
+    assert len(clipped) == 1
+    assert clipped[0]["code"] == "overflow" and clipped[0]["direction"] == "bottom"
+    assert float(clipped[0]["px"]) > 50
+    assert {row["direction"] for row in issues if row["id"] == "slice"} == {"top", "bottom"}
+    assert all(row["id"] != "symbol" for row in issues)  # Natural overhang is visible.
+    assert {row["direction"]: row["px"] for row in issues if row["id"] == "bleed"} == {
+        "left": "8",
+        "top": "3",
+        "right": "56",
+        "bottom": "85",
+    }
 
 
 def test_static_title_edit_keeps_english_outlines_identical():
