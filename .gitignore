@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+*.pyc
+.venv/
+build/
+dist/
+*.photomind
+*.psd
+*.log

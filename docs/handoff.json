@@ -1,0 +1,58 @@
+{
+  "size": [
+    1200,
+    1600
+  ],
+  "objects": 23,
+  "revisions": 6,
+  "start": "183c81adf643489dba5388a0368143ae",
+  "rounds": [
+    {
+      "revision": "d64d1e1c5b6e4c249706cd924f45619f",
+      "changed": [
+        "title"
+      ],
+      "preserved": 22,
+      "pixels": 22455,
+      "outside": 0,
+      "rgba": "baa87e906eb301340100e1ba7fcc81fe6d94ca694a6a8c4ad4203811582ccfe7"
+    },
+    {
+      "revision": "52364cbc5d7b4ab089000edb474f2f47",
+      "changed": [
+        "date"
+      ],
+      "preserved": 22,
+      "pixels": 8547,
+      "outside": 0,
+      "rgba": "f61f9c725fdfac3de6194f2cde59acf1f3f17d9ae0e1bc2bf56416b8e8cbf836"
+    },
+    {
+      "revision": "6efdfcda59404444a57b67d8143bcc08",
+      "changed": [
+        "hero"
+      ],
+      "preserved": 22,
+      "pixels": 805808,
+      "outside": 0,
+      "rgba": "bc059adc2f1b9b1fc105bcd506a88c015a81135e1cde742e208bdc6c68ed190f"
+    },
+    {
+      "revision": "7d17f9ef4bbb40808d638eae040588f8",
+      "changed": [
+        "arc",
+        "archive",
+        "credit",
+        "crossLeft",
+        "crossRight",
+        "origin"
+      ],
+      "preserved": 17,
+      "pixels": 14786,
+      "outside": 0,
+      "rgba": "6782c48bc5883fe55f872fcef4596011bee3146d62b5de6317ea708945d3363a"
+    }
+  ],
+  "check": [],
+  "bytes": 14553088
+}

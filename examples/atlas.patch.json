@@ -1,0 +1,13 @@
+{
+  "label": "Change edition on both boards and update sample size",
+  "components": {
+    "year": {
+      "text": "2027"
+    }
+  },
+  "changes": {
+    "sample": {
+      "text": "示例数据   /   2,500 人次"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "label":"Reposition orbit and photo captions",
+  "changes":{
+    "arc":{"box":[0,590,1200,554]},
+    "origin":{"box":[145,1024,18,18]},
+    "archive":{"box":[60,931,579,34]},
+    "credit":{"box":[833,931,307,29]},
+    "crossLeft":{"box":[60,568,26,26]},
+    "crossRight":{"box":[1114,568,26,26]}
+  }
+}

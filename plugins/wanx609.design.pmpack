@@ -1,0 +1,37 @@
+{
+  "package": {
+    "manifest": {
+      "api": 2,
+      "id": "wanx609.design",
+      "version": "0.1.0",
+      "name": "平面设计 · Design",
+      "description": "海报、封面和社交图片的尺寸、色板与改稿提示。对象编辑器需单独安装 PhotoMind Design。Presets, swatches and prompts. Install the object editor separately.",
+      "canvases": [
+        {"name": "竖版海报 · Poster 2:3", "width": 1800, "height": 2700},
+        {"name": "宣传图 · Feed 4:5", "width": 1080, "height": 1350},
+        {"name": "方形封面 · Square", "width": 1600, "height": 1600},
+        {"name": "手机长图 · Story 9:16", "width": 1080, "height": 1920},
+        {"name": "宽屏封面 · Cover 16:9", "width": 1920, "height": 1080},
+        {"name": "A4 · 2480 × 3508 px", "width": 2480, "height": 3508}
+      ],
+      "swatches": [
+        "#101113", "#F3EFE6", "#FF502E", "#F7BC4F", "#FFFFFF", "#334352",
+        "#BAC5CA", "#00524F", "#35A885", "#CCF46C", "#6048CF", "#284FDA"
+      ],
+      "commands": [
+        {
+          "name": "检查版面 · Preflight",
+          "text": "请用 pm-design info 和 pm-design check 读取当前保存版和对象清单，检查标题溢出、意外重叠、越界和二维码留白。只返回有问题的对象 ID、原因及必要的局部预览，暂不改稿。"
+        },
+        {
+          "name": "局部改稿 · Revise",
+          "text": "按我指定的对象 ID 和字段修改，先读取最新修订号。用 pm-design patch 的 --base 指定该版本，一次保存后检查版面，核对无关对象和改动区外的像素。遇到其他人改稿时停止，保留双方内容并报告冲突。"
+        },
+        {
+          "name": "交付核对 · Delivery",
+          "text": "Keep the editable PhotoMind project. Check each artboard at output size, list any text or assets that will be rasterized and make a small proof for review. Preserve existing exports."
+        }
+      ]
+    }
+  }
+}

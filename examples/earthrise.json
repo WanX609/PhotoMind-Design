@@ -1,0 +1,37 @@
+{
+  "ppi": 150,
+  "boards": [
+    {"id":"poster","width":1200,"height":1600,"grid":{"columns":12,"margin":60,"gutter":24}}
+  ],
+  "components": {
+    "label":{"type":"text","font":"arialbd.ttf","size":20,"fill":"#F3EFE6","tracking":1.7,"wrap":false},
+    "rule":{"type":"rect","fill":"#F3EFE6","locked":true,"allow":"*"},
+    "target":{"type":"path","box":[0,0,26,26],"fill":"none","stroke":"#F3EFE6","stroke_width":2,"allow":"*",
+              "commands":[["M",0,13],["L",26,13],["M",13,0],["L",13,26]]}
+  },
+  "nodes": [
+    {"id":"paper","type":"rect","box":[0,0,1200,1600],"fill":"#000000","locked":true,"allow":"*"},
+    {"id":"hero","type":"image","asset":"lunar","box":[0,277,1200,991],"fit":"cover","focus":[0.5,0.54],"role":"Lunar landscape","allow":"*"},
+    {"id":"footer","type":"rect","box":[0,1268,1200,332],"fill":"#F3EFE6","allow":"*","locked":true},
+    {"id":"emblem","type":"ellipse","box":[60,49,34,34],"fill":"#FF502E"},
+    {"id":"series","component":"label","text":"ORBIT   /   01","box":[115,57,255,28]},
+    {"id":"issue","component":"label","text":"PHOTOGRAPHY   +   ARCHIVE","align":"right","box":[623,57,517,28]},
+    {"id":"bar","component":"rule","box":[60,113,1080,2],"pin":{"column":1,"span":12}},
+    {"id":"english","type":"text","text":"EARTHRISE","box":[56,164,1096,160],"font":"arialbd.ttf","size":193,"tracking":-6,"fill":"#F3EFE6","wrap":false,"role":"English title"},
+    {"id":"title","type":"text","text":"月球来信","box":[60,366,630,129],"font":"msyhbd.ttc","size":124,"tracking":8,"fill":"#FF502E","role":"主标题","wrap":false},
+    {"id":"subject","type":"text","text":"月球摄影档案展","box":[748,384,392,45],"align":"right","font":"msyhbd.ttc","size":36,"fill":"#F3EFE6","tracking":4},
+    {"id":"subtitle","component":"label","text":"LUNAR  PHOTOGRAPHS","box":[748,448,392,32],"align":"right"},
+    {"id":"arc","type":"path","box":[0,539,1200,554],"fill":"none","stroke":"#FF502E","stroke_width":2,"allow":"*","commands":[["M",0,451],["C",280,446,826,339,1200,8]]},
+    {"id":"origin","type":"ellipse","box":[145,974,18,18],"fill":"#FF502E","allow":"*"},
+    {"id":"crossLeft","component":"target","box":[60,632,26,26]},
+    {"id":"crossRight","component":"target","box":[1114,632,26,26]},
+    {"id":"archive","component":"label","text":"FIG. 01    /    LUNAR ORBIT","box":[60,1177,600,34],"allow":"*"},
+    {"id":"credit","component":"label","text":"IMAGE    NASA","align":"right","box":[833,1177,307,29],"allow":"*"},
+    {"id":"season","type":"text","text":"展期   /   2027","font":"msyhbd.ttc","size":25,"tracking":2,"fill":"#101113","box":[60,1324,395,38]},
+    {"id":"date","type":"text","text":"05.01 – 06.18","font":"arialbd.ttf","size":89,"tracking":-2,"fill":"#101113","box":[60,1396,695,90],"role":"Exhibition dates","wrap":false},
+    {"id":"venue","type":"text","text":"北岸影像馆  B 厅     /     10:00 – 18:00","font":"msyh.ttc","size":26,"fill":"#101113","box":[60,1512,735,42],"role":"Venue and hours"},
+    {"id":"arrow","type":"path","box":[803,1381,104,104],"stroke":"#FF502E","stroke_width":14,"fill":"none","commands":[["M",6,98],["L",95,9],["L",13,9],["M",95,9],["L",95,91]]},
+    {"id":"qr","type":"rect","box":[960,1325,180,180],"fill":"#FFFFFF","stroke":"#101113","stroke_width":2,"role":"Reserved QR quiet area","pin":{"x":"right","dx":-60}},
+    {"id":"qrCaption","type":"text","text":"订票  /  TICKETS","align":"center","size":19,"font":"msyhbd.ttc","fill":"#101113","box":[0,0,180,30],"pin":{"to":"qr","x":"center","y":"after","dy":16}}
+  ]
+}

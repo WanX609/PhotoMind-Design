@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photomind-design"
+version = "0.1.0"
+description = "Versioned design objects, typography and layout for PhotoMind"
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "impasto-paint>=0.9.2",
+    "Pillow>=11",
+    "skia-python>=144,<145",
+    "uharfbuzz>=0.55,<0.58",
+    "uniseg>=0.10,<0.11",
+]
+
+[project.scripts]
+pm-design = "photomind_design.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pypdf>=5", "pypdfium2>=4", "psd-tools>=1.10,<2"]
+
+[tool.setuptools]
+packages = ["photomind_design"]
+
+[tool.ruff]
+line-length = 100
