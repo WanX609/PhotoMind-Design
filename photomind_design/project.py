@@ -12,18 +12,12 @@ from impasto import Canvas, ConflictError
 from impasto.files import publish
 from PIL import Image, ImageOps
 
-from .layout import boards, intersections, name, require, resolve
+from .common import DEFAULT_CACHE_MB, PreflightError, name, require
+from .layout import boards, intersections, resolve
 
 SOURCE = "studio.design"
 PREFIX = SOURCE + ".asset-"
 LIMIT = 16 << 20
-DEFAULT_CACHE_MB = 64
-
-
-class PreflightError(ValueError):
-    def __init__(self, issues):
-        super().__init__("Design preflight failed")
-        self.issues = issues
 
 
 def _issues(nodes, records):

@@ -1,0 +1,3 @@
+photomind_design/vendor/paper/paper.js -text -diff
+photomind_design/vendor/paper/LICENSE -text
+photomind_design/vendor/paper/NOTICE -text

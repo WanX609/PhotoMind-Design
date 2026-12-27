@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<title>飞白 · Exhibition lettering</title>
+<style>
+  body {
+    margin: 0; color: #191916; white-space: nowrap;
+    font: 500 2vw/1.2 Arial, "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  }
+  header, footer, h1 {
+    position: absolute; left: 5vw; right: 5vw; margin: 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header { top: 2.9vh; left: 13.5vw; }
+  header strong { font-size: 2.45vw; letter-spacing: .16em; }
+  header span { font: 2.45vw "Times New Roman", serif; }
+  .right { text-align: right; }
+  #title-zh {
+    position: absolute; top: 10.6vh; left: 4vw;
+    font: bold 17vw/1.12 "SimSun", "Songti SC", "Noto Serif CJK SC", serif;
+    letter-spacing: -.075em;
+  }
+  h1 {
+    top: 67.6vh; left: 4.3vw;
+    font: 20.2vw/1.1 "Times New Roman", serif; letter-spacing: -.07em;
+    -webkit-text-stroke: .42vw #f6f1e5; paint-order: stroke fill;
+  }
+  em { font-size: .76em; font-weight: normal; color: #dc351c; padding-right: .06em; }
+  footer { top: 89.5vh; align-items: flex-start; }
+  footer strong { display: block; font-size: 2.55vw; line-height: 1.5; }
+  #dates { font-size: 4.7vw; font-weight: bold; letter-spacing: -.045em; }
+  #year { font-size: 2.45vw; font-weight: bold; color: #dc351c; }
+  #address, #hours { display: block; margin-top: .85vw; font-size: 1.8vw; }
+</style>
+<header>
+  <div><strong id="gallery">汀洲美术馆</strong><br><span id="gallery-en" lang="en">Tingzhou Museum of Art</span></div>
+  <div class="right"><b id="show">中国当代水墨展</b><br><span id="show-en" lang="en">Contemporary Chinese Ink</span></div>
+</header>
+<div id="title-zh">飞白</div>
+<h1 id="title" lang="en"><span id="flight">Flight</span> <em id="of">of</em> <span id="ink">Ink</span></h1>
+<footer>
+  <div><span id="year">2027</span><br><span id="dates">03.06 — 05.16</span></div>
+  <div><strong id="venue">杭州 · 一号展厅</strong><span id="address" lang="en">Hall 1, Hangzhou</span></div>
+  <div class="right"><strong id="admission">免费入场</strong><span id="hours" lang="en">Free entry · 10:00–18:00</span></div>
+</footer>
+</html>

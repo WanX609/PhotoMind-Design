@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Paper Shaders · Vermilion halftone</title>
+<style>
+  body { margin: 0; }
+  #dots { width: 100vw; height: 100vh; }
+</style>
+<div id="dots"></div>
+<script>
+  new Paper.ShaderMount(document.getElementById("dots"), Paper.dotGridFragmentShader, {
+    u_originX: .5, u_originY: .5, u_scale: 1,
+    u_colorBack: [0, 0, 0, 0], u_colorFill: [.93, .23, .13, 1],
+    u_dotSize: 5, u_gapX: 20, u_gapY: 20, u_shape: Paper.DotGridShapes.circle
+  });
+</script>
+</html>

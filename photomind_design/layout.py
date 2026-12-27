@@ -4,7 +4,8 @@ import math
 import re
 from copy import deepcopy
 
-_NAME = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]{0,63}")
+from .common import name, require
+
 _DIGEST = re.compile(r"[0-9a-f]{64}")
 _COMMON = {"id", "type", "board", "box", "component", "pin", "locked", "role", "allow"}
 _PAINT = {"fill", "stroke", "stroke_width"}
@@ -27,16 +28,6 @@ _ATTRS = {
     },
     "path": _PAINT | {"commands"},
 }
-
-
-def require(value, message):
-    if not value:
-        raise ValueError(message)
-
-
-def name(value):
-    require(isinstance(value, str) and _NAME.fullmatch(value), f"Invalid ID: {value!r}")
-    return value
 
 
 def _fields(obj, allowed, context):

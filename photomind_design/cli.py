@@ -9,12 +9,15 @@ from pathlib import Path
 from impasto import Canvas, ConflictError
 from impasto.files import publish
 
-from .project import Design, PreflightError
+from .common import PreflightError
 
 
 def _parser():
+    from .html_cli import add_commands
+
     p = argparse.ArgumentParser(prog="pm-design", description=__doc__)
     commands = p.add_subparsers(dest="cmd", required=True)
+    add_commands(commands)
     for action, description in {
         "new": "Create PROJECT from TEMPLATE.json",
         "info": "Read revision and object frames without loading pixels",
@@ -62,6 +65,12 @@ def _parser():
 def _execute(a):
     if not hasattr(Canvas, "peek_attachment"):
         raise RuntimeError("Install the attachment-capable PhotoMind SDK. See README.md.")
+    if a.cmd == "html":
+        from .html_cli import execute
+
+        return execute(a)
+    from .project import Design
+
     if a.cmd == "fonts":
         from .render import fonts
 
@@ -132,6 +141,14 @@ def main(argv=None):
     args = _parser().parse_args(argv)
     try:
         result = _execute(args)
+    except ModuleNotFoundError as e:
+        if e.name not in {"skia", "uharfbuzz", "uniseg"}:
+            raise
+        message = (
+            "Install template support with python -m pip install 'photomind-design[templates]'"
+        )
+        print(json.dumps({"error": "MissingDependency", "message": message}), file=sys.stderr)
+        return 2
     except (
         ValueError,
         TypeError,
