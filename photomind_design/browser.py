@@ -321,7 +321,13 @@ def _capture(source, width, height, scripts, paper, timeout, *, stack):
     page.goto(_URL)
     if not script_failed:
         _stage("page readiness and preflight")
-        issues = page.evaluate(_PREFLIGHT, scripts)
+        page.evaluate(_READY, scripts)
+        if not script_failed:
+            issues = page.evaluate(_PREFLIGHT)
+            if issues is None:
+                # A single string avoids Playwright's per-number serialization overhead.
+                layout = json.dumps(_text_layout(page), separators=(",", ":"))
+                issues = page.evaluate(_PREFLIGHT, layout)
     if not script_failed:
         _stage("screenshot")
         png = page.screenshot(omit_background=True, caret="hide")
@@ -331,9 +337,7 @@ def _capture(source, width, height, scripts, paper, timeout, *, stack):
     return issues, png
 
 
-# Measure text runs rather than guessed boxes or every pair of DOM elements. A
-# background, a frame around text, and inline formatting are not collisions.
-_PREFLIGHT = r"""
+_READY = r"""
 async scripts => {
     const frame = () => new Promise(requestAnimationFrame);
     // Playwright's wait_for_function uses eval, which our policy deliberately forbids.
@@ -353,165 +357,54 @@ async scripts => {
         svg.pauseAnimations();
         svg.setCurrentTime(0);
     }
-
-    const issues = new Map(), runs = [], names = new Map();
-    function name(el) {
-        if (el.id) return el.id.slice(0, 128);
-        if (!names.has(el)) names.set(el, el.localName + "-" + (names.size + 1));
-        return names.get(el);
-    }
-    function report(code, el, details = {}) {
-        const row = {code, id: name(el), ...details};
-        const key = JSON.stringify([code, row.id, row.other, row.direction]);
-        const old = issues.get(key);
-        // Multiple lines may cross the same edge. Keep the largest excess.
-        if (old ? +row.px > +old.px : issues.size < 512) issues.set(key, row);
-    }
-    function visible(el) {
-        // A contents node owns the text style and ID but has no box of its own.
-        if (getComputedStyle(el).visibility !== "visible") return false;
-        while (el && getComputedStyle(el).display === "contents") el = el.parentElement;
-        return el?.checkVisibility({checkOpacity: true});
-    }
-    function inlineFormatting(parent, child) {
-        if (!parent.contains(child)) return false;
-        for (let p = child; p !== parent; p = p.parentElement) {
-            const style = getComputedStyle(p);
-            if (style.display !== "contents" &&
-                (style.display !== "inline" || style.position !== "static")) return false;
-        }
-        return true;
-    }
-    const px = n => String(Math.round(n * 100) / 100);
-    const viewport = {left: 0, top: 0, right: innerWidth, bottom: innerHeight};
-    function checkBounds(el, rect, box = viewport, x = true, y = true) {
-        const code = box === viewport ? "viewport-overflow" : "overflow";
-        function edge(direction, distance) {
-            if (distance > 1) report(code, el, {direction, px: px(distance)});
-        }
-        if (x) {
-            edge("left", box.left - rect.left);
-            edge("right", rect.right - box.right);
-        }
-        if (y) {
-            edge("top", box.top - rect.top);
-            edge("bottom", rect.bottom - box.bottom);
-        }
-    }
-    // A Range includes unused font ascent/descent and trailing tracking. Measure
-    // the glyphs on a detached canvas only when it reproduces the DOM metrics.
-    const ctx = document.createElement("canvas").getContext("2d"), identity = new DOMMatrix();
-    function ink(node, line, matrix) {
-        const style = getComputedStyle(node.parentElement);
-        if (!ctx || !matrix?.is2D || !style.font || style.writingMode !== "horizontal-tb" ||
-            style.direction !== "ltr" || style.textTransform !== "none") return line;
-        ctx.font = style.font;
-        ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
-        ctx.wordSpacing = style.wordSpacing === "normal" ? "0px" : style.wordSpacing;
-        ctx.fontKerning = style.fontKerning;
-        const m = ctx.measureText(node.data);
-        const w = m.width, h = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
-        // Map offsets from the run's centre so a rotated label needs no DOM
-        // mutations or transform-origin adjustments. Fall back for 3D layouts.
-        const {a, b, c, d} = matrix;
-        const width = (w, h) => Math.abs(a) * w + Math.abs(c) * h;
-        const height = (w, h) => Math.abs(b) * w + Math.abs(d) * h;
-        if (Math.abs(width(w, h) - line.width) > 1 ||
-            Math.abs(height(w, h) - line.height) > 1) return line;
-        const x = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft - w) / 2;
-        const y = m.fontBoundingBoxAscent - h / 2 +
-            (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;
-        const cx = (line.left + line.right) / 2 + a * x + c * y;
-        const cy = (line.top + line.bottom) / 2 + b * x + d * y;
-        const stroke = parseFloat(style.webkitTextStrokeWidth) || 0;
-        const iw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight + stroke;
-        const ih = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + stroke;
-        const dx = width(iw, ih) / 2, dy = height(iw, ih) / 2;
-        return {left: cx - dx, right: cx + dx, top: cy - dy, bottom: cy + dy};
-    }
-    for (const img of document.images) {
-        if (!img.naturalWidth) report("missing-asset", img);
-    }
-    for (const el of document.querySelectorAll("image,link[rel~=stylesheet]")) {
-        const url = el.getAttribute("href") || el.getAttribute("xlink:href");
-        if (url && (el.localName === "link" || !/^(#|data:)/i.test(url))) {
-            report("missing-asset", el);
-        }
-    }
-    for (const el of document.querySelectorAll("*")) {
-        const bg = getComputedStyle(el).backgroundImage;
-        if (/url\("(?!data:|#)/i.test(bg)) report("missing-asset", el);
-    }
-    for (const el of document.querySelectorAll("img,canvas,svg,video")) {
-        if (visible(el)) checkBounds(el, el.getBoundingClientRect());
-    }
-    const walker = document.createTreeWalker(document.body || document, NodeFilter.SHOW_TEXT);
-    const range = new Range();
-    while (walker.nextNode()) {
-        const node = walker.currentNode, el = node.parentElement;
-        if (!node.data.trim() || !visible(el) || el.closest("script,style,svg")) continue;
-        range.selectNodeContents(node);
-        const lines = range.getClientRects(), clips = [];
-        let matrix = identity;
-        for (let p = el; p; p = p.parentElement) {
-            const style = getComputedStyle(p);
-            if (style.rotate !== "none" || style.scale !== "none" || style.perspective !== "none") {
-                matrix = null;
-            } else if (matrix && style.transform !== "none") {
-                matrix = new DOMMatrix(style.transform).multiplySelf(matrix);
-            }
-            if (p === document.documentElement || style.display === "inline" ||
-                style.display === "contents") continue;
-            const clipX = style.overflowX !== "visible", clipY = style.overflowY !== "visible";
-            const nowrap = style.whiteSpace === "nowrap";
-            if (clipX || clipY || nowrap) {
-                clips.push({p, clipX, clipY, nowrap, box: p.getBoundingClientRect()});
-            }
-        }
-        for (const line of lines) {
-            if (!line.width || !line.height) continue;
-            let {left, right, top, bottom} = lines.length === 1 ? ink(node, line, matrix) : line;
-            for (const {p, clipX, clipY, nowrap, box} of clips) {
-                // With visible overflow a glyph may overhang its advance (e.g.
-                // an italic or a symbol). Only flag an overlong nowrap line.
-                const bounds = clipX ? {left, right, top, bottom} : {
-                    left: Math.max(left, line.left), right: Math.min(right, line.right), top, bottom
-                };
-                checkBounds(p, bounds, box, clipX || nowrap, clipY);
-                if (clipX) {
-                    left = Math.max(left, box.left);
-                    right = Math.min(right, box.right);
-                }
-                if (clipY) {
-                    top = Math.max(top, box.top);
-                    bottom = Math.min(bottom, box.bottom);
-                }
-            }
-            if (right <= left || bottom <= top) continue;
-            const rect = {left, right, top, bottom, height: bottom - top};
-            checkBounds(el, rect);
-            if (bottom > 0 && right > 0 && left < innerWidth && top < innerHeight) {
-                runs.push({el, rect});
-            }
-        }
-    }
-    let active = [];
-    for (const {el, rect} of runs.sort((a, b) => a.rect.top - b.rect.top)) {
-        if (issues.size >= 512) break;
-        active = active.filter(r => r.rect.bottom > rect.top + 1);
-        for (const {el: other, rect: box} of active) {
-            const w = Math.min(rect.right, box.right) - Math.max(rect.left, box.left);
-            const h = Math.min(rect.bottom, box.bottom) - rect.top;
-            if (w > 1 && h > .3 * Math.min(rect.height, box.height)) {
-                if (inlineFormatting(el, other) || inlineFormatting(other, el)) continue;
-                report("overlap", el, {other: name(other), width_px: px(w), height_px: px(h)});
-            }
-        }
-        active.push({el, rect});
-    }
-    return [...issues.values()];
 }
 """
+
+
+def _text_layout(page):
+    """Read Chromium's actual line breaks and generated text without editing the page."""
+    session = page.context.new_cdp_session(page)
+    try:
+        snapshot = session.send("DOMSnapshot.captureSnapshot", {"computedStyles": []})
+    finally:
+        session.detach()
+    document = snapshot["documents"][0]
+    nodes, layout, boxes = (document[k] for k in ("nodes", "layout", "textBoxes"))
+    strings = snapshot["strings"]
+    # Match document.querySelectorAll("*") in light DOM order. Pseudo-elements
+    # have their own layout objects but belong to the originating HTML element.
+    pseudo = nodes["pseudoType"]
+    types = {i: "::" + strings[v] for i, v in zip(pseudo["index"], pseudo["value"])}
+    shadow = set(nodes["shadowRootType"]["index"])
+    elements = {}
+    for i, kind in enumerate(nodes["nodeType"]):
+        if kind == 1 and i not in types and i not in shadow:
+            elements[i] = len(elements)
+    # Keep full strings in JavaScript. Offsets count UTF-16 units, not code points.
+    pseudo_bounds = {}
+    for i, node in enumerate(layout["nodeIndex"]):
+        if node in types:
+            pseudo_bounds.setdefault(node, layout["bounds"][i])
+    runs = {}
+    for i, index in enumerate(boxes["layoutIndex"]):
+        if index not in runs:
+            node = layout["nodeIndex"][index]
+            owner = nodes["parentIndex"][node]
+            text = layout["text"][index]
+            if owner not in elements or text < 0 or node in shadow:
+                continue
+            runs[index] = [
+                elements[owner],
+                types.get(node),
+                pseudo_bounds.get(node),
+                strings[text],
+                [],
+            ]
+        runs[index][-1].append([boxes["start"][i], boxes["length"][i], boxes["bounds"][i]])
+    return list(runs.values())
+
+
+_PREFLIGHT = Path(__file__).with_name("preflight.js").read_text(encoding="utf-8")
 
 
 if __name__ == "__main__":

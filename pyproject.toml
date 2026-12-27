@@ -27,7 +27,7 @@ test = ["pytest>=8", "pypdf>=5", "pypdfium2>=4", "psd-tools>=1.10,<2"]
 packages = ["photomind_design"]
 
 [tool.setuptools.package-data]
-photomind_design = ["vendor/paper/*"]
+photomind_design = ["vendor/paper/*", "preflight.js"]
 
 [tool.ruff]
 line-length = 100
